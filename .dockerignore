@@ -1,0 +1,19 @@
+# Don't copy these into the image — they're either dev-only or secrets.
+node_modules
+npm-debug.log*
+
+# Git history has no place inside a container image.
+.git
+.gitignore
+
+# CI/CD config is irrelevant at runtime.
+.github
+
+# Keep local env files out — secrets should come in via environment variables,
+# not baked into the image layer.
+.env
+.env.*
+
+# Editor noise
+.DS_Store
+*.swp

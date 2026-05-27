@@ -1,84 +1,208 @@
-# Automated Container Build Pipeline
+# 🐳 Automated Container Build Pipeline
 
-A minimal Node.js/Express API wired up to a fully automated Docker build-and-publish pipeline using GitHub Actions.
+[![Build & Publish Docker Image](https://github.com/ramkaranpatel4661/Automated-Container-Build-Pipeline/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/ramkaranpatel4661/Automated-Container-Build-Pipeline/actions/workflows/docker-publish.yml)
+![Node.js](https://img.shields.io/badge/Node.js-18--alpine-339933?logo=node.js&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-Every push to `main` triggers a CI job that builds a production Docker image and pushes it to Docker Hub — tagged with both `latest` and the exact commit SHA.
+> A minimal Node.js/Express REST API fully containerized with Docker and automatically built & published to Docker Hub via GitHub Actions — every single time code is pushed to `main`.
 
 ---
 
-## Project Structure
+## 📋 Table of Contents
+
+- [Overview](#-overview)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Running with Docker](#-running-with-docker)
+- [CI/CD Pipeline](#-cicd-pipeline)
+- [API Endpoints](#-api-endpoints)
+- [Environment Variables](#-environment-variables)
+- [GitHub Secrets Setup](#-github-secrets-setup)
+
+---
+
+## 🔍 Overview
+
+This project demonstrates a complete DevOps workflow:
+
+1. **App** — A lightweight Express API that returns a JSON status response
+2. **Containerize** — Packaged into a production-ready Docker image using `node:18-alpine`
+3. **Automate** — GitHub Actions automatically builds and pushes the image to Docker Hub on every push to `main`
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js 18 (Alpine) |
+| Framework | Express.js |
+| Containerization | Docker |
+| CI/CD | GitHub Actions |
+| Registry | Docker Hub |
+
+---
+
+## 📁 Project Structure
 
 ```
-.
-├── server.js                        # Express API (root + /ping)
-├── package.json
-├── Dockerfile                       # Production-ready, non-root image
+Automated-Container-Build-Pipeline/
+│
+├── server.js                        # Express API entry point
+├── package.json                     # Dependencies & scripts
+├── package-lock.json                # Locked dependency tree (for npm ci)
+├── Dockerfile                       # Production Docker image definition
+├── .dockerignore                    # Files excluded from Docker build context
+├── .env.example                     # Environment variable template
+├── .gitignore                       # Files excluded from Git
+│
 └── .github/
     └── workflows/
-        └── docker-publish.yml       # CI/CD pipeline definition
+        └── docker-publish.yml       # GitHub Actions CI/CD pipeline
 ```
 
 ---
 
-## Running Locally
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Node.js 18+](https://nodejs.org/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [Git](https://git-scm.com/)
+
+### 1. Clone the repository
 
 ```bash
-# Install dependencies
-npm install
+git clone https://github.com/ramkaranpatel4661/Automated-Container-Build-Pipeline.git
+cd Automated-Container-Build-Pipeline
+```
 
-# Start the dev server (uses nodemon for hot-reload)
+### 2. Set up environment variables
+
+```bash
+cp .env.example .env
+# Edit .env with your values if needed
+```
+
+### 3. Install dependencies and run locally
+
+```bash
+npm install
 npm run dev
 ```
 
-Hit `http://localhost:3000/` and you should get back:
+The server will start at `http://localhost:3000`
+
+---
+
+## 🐳 Running with Docker
+
+### Build the image locally
+
+```bash
+docker build -t container-pipeline-api .
+```
+
+### Run the container
+
+```bash
+docker run -p 3000:3000 container-pipeline-api
+```
+
+### Or pull directly from Docker Hub
+
+```bash
+docker pull ramkaran8839/container-pipeline-api:latest
+docker run -p 3000:3000 ramkaran8839/container-pipeline-api:latest
+```
+
+---
+
+## ⚙️ CI/CD Pipeline
+
+Every push to `main` automatically triggers the following pipeline:
+
+```
+Push to main
+     │
+     ▼
+┌─────────────────────────────┐
+│   GitHub Actions Runner      │
+│                              │
+│  1. Checkout code            │
+│  2. Login to Docker Hub      │
+│  3. Setup Docker Buildx      │
+│  4. Build Docker image       │
+│  5. Push to Docker Hub       │
+│     ├── :latest              │
+│     └── :<commit-sha>        │
+└─────────────────────────────┘
+```
+
+**Docker Hub Repository:** [ramkaran8839/container-pipeline-api](https://hub.docker.com/r/ramkaran8839/container-pipeline-api)
+
+---
+
+## 🌐 API Endpoints
+
+| Method | Endpoint | Description | Response |
+|---|---|---|---|
+| `GET` | `/` | Main status check | `{ status, message, timestamp }` |
+| `GET` | `/ping` | Lightweight health check | `{ pong: true }` |
+
+### Example Response — `GET /`
 
 ```json
 {
   "status": "success",
   "message": "API is running optimally",
-  "timestamp": "2026-05-27T09:12:00.000Z"
+  "timestamp": "2026-05-27T11:30:00.000Z"
 }
 ```
 
-Health check is at `http://localhost:3000/ping`.
-
 ---
 
-## Running via Docker
+## 🔐 Environment Variables
+
+Copy `.env.example` to `.env` before running locally:
 
 ```bash
-# Build the image locally
-docker build -t container-pipeline-api .
-
-# Run it (maps container port 3000 → host port 3000)
-docker run -p 3000:3000 container-pipeline-api
+cp .env.example .env
 ```
 
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `3000` | Port the server listens on |
+| `NODE_ENV` | `development` | Runtime environment |
+
+> **Note:** Never commit your `.env` file. It is already listed in `.gitignore`.
+
 ---
 
-## GitHub Actions — Required Secrets
+## 🔑 GitHub Secrets Setup
 
-The workflow in `.github/workflows/docker-publish.yml` reads credentials from **GitHub repository secrets**, so you never have to put your Docker Hub password anywhere near the codebase.
+To enable the CI/CD pipeline, add these two secrets to your GitHub repository:
 
-### How to add them
+**Settings → Secrets and variables → Actions → New repository secret**
 
-1. Go to your GitHub repository → **Settings** → **Secrets and variables** → **Actions**
-2. Click **New repository secret** and add the following two secrets:
-
-| Secret name | Value |
+| Secret Name | Value |
 |---|---|
-| `DOCKER_USERNAME` | Your Docker Hub username (e.g. `ramkaranpatel4661`) |
-| `DOCKER_PASSWORD` | A Docker Hub **Access Token** — *not* your account password. Generate one at [hub.docker.com → Account Settings → Security](https://hub.docker.com/settings/security). Using an access token means you can revoke CI access without changing your login password. |
+| `DOCKER_USERNAME` | Your Docker Hub username |
+| `DOCKER_PASSWORD` | A Docker Hub **Access Token** (not your password) |
 
-> **Heads-up:** Once both secrets are set, push anything to `main` and watch the **Actions** tab — the pipeline should kick off within a few seconds.
+> Generate an Access Token at: **hub.docker.com → Account Settings → Security → New Access Token**
 
 ---
 
-## What the pipeline does, step by step
+## 📄 License
 
-1. **Check out repo** — the runner clones your code.
-2. **Authenticate with Docker Hub** — uses your secrets to log in securely.
-3. **Set up Docker Buildx** — enables multi-platform builds and registry-based layer caching.
-4. **Build & push** — builds the image from your `Dockerfile` and pushes two tags:
-   - `yourusername/container-pipeline-api:latest` — always points to the newest build.
-   - `yourusername/container-pipeline-api:<commit-sha>` — lets you roll back to any previous build instantly.
+This project is licensed under the **MIT License**.
+
+---
+
+<div align="center">
+  Built with ❤️ by <a href="https://github.com/ramkaranpatel4661">Ramkaran Patel</a>
+</div>
